@@ -1,0 +1,508 @@
+{
+  "info": {
+    "_postman_id": "a9c2a7c3-3f86-4bd1-9d3b-7f4c734ce3f8",
+    "name": "MonLivreur API",
+    "description": "Collection de demonstration pour l'API MonLivreur. Elle couvre un flux complet client/livreur avec JWT.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "clientEmail",
+      "value": "client.demo@monlivreur.local"
+    },
+    {
+      "key": "clientPassword",
+      "value": "secret123"
+    },
+    {
+      "key": "livreurEmail",
+      "value": "livreur.demo@monlivreur.local"
+    },
+    {
+      "key": "livreurPassword",
+      "value": "secret123"
+    },
+    {
+      "key": "clientToken",
+      "value": ""
+    },
+    {
+      "key": "livreurToken",
+      "value": ""
+    },
+    {
+      "key": "livreurId",
+      "value": ""
+    },
+    {
+      "key": "demandeId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Register client",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Client\",\n  \"prenom\": \"Demo\",\n  \"email\": \"{{clientEmail}}\",\n  \"password\": \"{{clientPassword}}\",\n  \"telephone\": \"0600000001\",\n  \"role\": \"CLIENT\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        },
+        "description": "Cree un compte client de demonstration."
+      }
+    },
+    {
+      "name": "2. Login client",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) {",
+              "  pm.collectionVariables.set('clientToken', json.token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{clientEmail}}\",\n  \"password\": \"{{clientPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Authentifie le client et stocke le JWT dans clientToken."
+      }
+    },
+    {
+      "name": "3. Register livreur",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Livreur\",\n  \"prenom\": \"Demo\",\n  \"email\": \"{{livreurEmail}}\",\n  \"password\": \"{{livreurPassword}}\",\n  \"telephone\": \"0600000002\",\n  \"role\": \"LIVREUR\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        },
+        "description": "Cree un compte livreur de demonstration."
+      }
+    },
+    {
+      "name": "4. Login livreur",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.token) {",
+              "  pm.collectionVariables.set('livreurToken', json.token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{livreurEmail}}\",\n  \"password\": \"{{livreurPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Authentifie le livreur et stocke le JWT dans livreurToken."
+      }
+    },
+    {
+      "name": "5. Creer le profil livreur",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) {",
+              "  pm.collectionVariables.set('livreurId', json.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{livreurToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ville\": \"Casablanca\",\n  \"adresse\": \"Maarif\",\n  \"typeVehicule\": \"MOTO\",\n  \"description\": \"Livraison rapide et fiable\",\n  \"tarif\": 25.0,\n  \"disponible\": true\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/livreurs/profile",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "livreurs",
+            "profile"
+          ]
+        },
+        "description": "Cree ou met a jour le profil du livreur et stocke livreurId."
+      }
+    },
+    {
+      "name": "6. Rechercher des livreurs par ville",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/livreurs/search?ville=Casablanca&page=0&size=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "livreurs",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "ville",
+              "value": "Casablanca"
+            },
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ]
+        },
+        "description": "Endpoint public pour lister les livreurs disponibles."
+      }
+    },
+    {
+      "name": "7. Suggestion du meilleur livreur",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/livreurs/suggestion?ville=Casablanca",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "livreurs",
+            "suggestion"
+          ],
+          "query": [
+            {
+              "key": "ville",
+              "value": "Casablanca"
+            }
+          ]
+        },
+        "description": "Endpoint public pour recuperer la suggestion automatique."
+      }
+    },
+    {
+      "name": "8. Creer une demande",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) {",
+              "  pm.collectionVariables.set('demandeId', json.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{clientToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"livreurId\": {{livreurId}},\n  \"adresseRamassage\": \"Bd Zerktouni\",\n  \"adresseLivraison\": \"Ain Diab\",\n  \"description\": \"Petit colis fragile\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/demandes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "demandes"
+          ]
+        },
+        "description": "Cree une demande de livraison et stocke demandeId."
+      }
+    },
+    {
+      "name": "9. Livreur accepte la demande",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{livreurToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "url": {
+          "raw": "{{baseUrl}}/api/demandes/{{demandeId}}/statut?statut=ACCEPTEE",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "demandes",
+            "{{demandeId}}",
+            "statut"
+          ],
+          "query": [
+            {
+              "key": "statut",
+              "value": "ACCEPTEE"
+            }
+          ]
+        },
+        "description": "Le livreur accepte la demande."
+      }
+    },
+    {
+      "name": "10. Livreur demarre la livraison",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{livreurToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "url": {
+          "raw": "{{baseUrl}}/api/demandes/{{demandeId}}/statut?statut=EN_COURS",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "demandes",
+            "{{demandeId}}",
+            "statut"
+          ],
+          "query": [
+            {
+              "key": "statut",
+              "value": "EN_COURS"
+            }
+          ]
+        },
+        "description": "Le livreur passe la demande au statut EN_COURS."
+      }
+    },
+    {
+      "name": "11. Livreur termine la livraison",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{livreurToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "url": {
+          "raw": "{{baseUrl}}/api/demandes/{{demandeId}}/statut?statut=LIVREE",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "demandes",
+            "{{demandeId}}",
+            "statut"
+          ],
+          "query": [
+            {
+              "key": "statut",
+              "value": "LIVREE"
+            }
+          ]
+        },
+        "description": "Le livreur marque la demande comme LIVREE."
+      }
+    },
+    {
+      "name": "12. Client laisse un avis",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{clientToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"livreurId\": {{livreurId}},\n  \"note\": 5,\n  \"commentaire\": \"Service rapide et professionnel\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/avis",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "avis"
+          ]
+        },
+        "description": "Le client depose un avis apres la livraison."
+      }
+    },
+    {
+      "name": "13. Voir les avis d'un livreur",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/avis/livreur/{{livreurId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "avis",
+            "livreur",
+            "{{livreurId}}"
+          ]
+        },
+        "description": "Endpoint public pour consulter les avis du livreur."
+      }
+    }
+  ]
+}

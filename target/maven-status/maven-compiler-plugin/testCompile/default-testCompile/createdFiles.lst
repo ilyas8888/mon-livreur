@@ -1,0 +1,9 @@
+com\monlivreur\controller\LivreurControllerIntegrationTest.class
+com\monlivreur\service\AuthServiceTest.class
+com\monlivreur\controller\ControllerTestSecurityConfig.class
+com\monlivreur\controller\AuthControllerIntegrationTest.class
+com\monlivreur\service\DemandeServiceTest.class
+com\monlivreur\service\AvisServiceTest.class
+com\monlivreur\controller\DemandeControllerIntegrationTest.class
+com\monlivreur\controller\AvisControllerIntegrationTest.class
+com\monlivreur\service\LivreurServiceTest.class
